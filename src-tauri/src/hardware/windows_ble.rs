@@ -2,7 +2,9 @@ use super::{bluetooth_identity, infer_type, make_device_dto, PeripheralDeviceDto
 use std::time::{Duration, Instant};
 use windows::core::{RuntimeType, GUID};
 use windows::Devices::Bluetooth::GenericAttributeProfile::GattCommunicationStatus;
-use windows::Devices::Bluetooth::{BluetoothCacheMode, BluetoothConnectionStatus, BluetoothLEDevice};
+use windows::Devices::Bluetooth::{
+    BluetoothCacheMode, BluetoothConnectionStatus, BluetoothLEDevice,
+};
 use windows::Devices::Enumeration::DeviceInformation;
 use windows::Storage::Streams::DataReader;
 use windows::Win32::System::WinRT::{RoInitialize, RoUninitialize, RO_INIT_MULTITHREADED};
