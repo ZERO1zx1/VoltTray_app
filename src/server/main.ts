@@ -71,13 +71,13 @@ async function startServer() {
   });
 
   app.get("/api/local/bootstrap", async (_req, res, next) => {
-    const persisted = store.loadState();
     const host = detectHostEnvironment();
     const snapshot = await readHardwareSnapshot().catch((error: unknown) => {
       next(error);
       return null;
     });
     if (!snapshot) return;
+    const persisted = store.loadState();
     const autostartPath = getLinuxAutostartFile();
     const autostartEnabled =
       process.platform === "linux"
