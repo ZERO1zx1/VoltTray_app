@@ -2,6 +2,8 @@ import express from "express";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import { createServer as createViteServer } from "vite";
 import {
   detectHostEnvironment,
@@ -24,8 +26,16 @@ function getLinuxAutostartFile(): string {
   return path.join(configBase, "autostart", "volttray.desktop");
 }
 
-function escapeShellSingleQuoted(value: string): string {
-  return value.replace(/'/g, "'\\''");
+const tsxLoader = createRequire(import.meta.url).resolve("tsx");
+const serverEntry = fileURLToPath(import.meta.url);
+
+function desktopString(value: string): string {
+  return value.replaceAll("\\", "\\\\").replaceAll("\n", "\\n").replaceAll("\r", "\\r");
+}
+
+function desktopExecArg(value: string): string {
+  const quoted = value.replace(/[\\"$`]/g, "\\$&").replaceAll("%", "%%");
+  return desktopString(`"${quoted}"`);
 }
 
 async function startServer() {
@@ -96,39 +106,37 @@ async function startServer() {
   });
 
   app.post("/api/local/autostart", (req, res) => {
-    const enabled = Boolean(req.body?.enabled);
-    const current = store.loadState();
-    store.saveState({
-      settings: {
-        ...current.settings,
-        launchAtLogin: enabled,
-      },
-    });
+    const enabled: unknown = req.body?.enabled;
+    if (typeof enabled !== "boolean") {
+      res.status(400).json({ ok: false, error: "enabled must be a boolean" });
+      return;
+    }
 
     if (process.platform === "linux") {
-      try {
-        const file = getLinuxAutostartFile();
-        if (enabled) {
-          fs.mkdirSync(path.dirname(file), { recursive: true });
-          const safeAppDir = escapeShellSingleQuoted(process.cwd());
-          const desktopEntry = [
-            "[Desktop Entry]",
-            "Type=Application",
-            "Name=VoltTray",
-            "Comment=Local Battery & Charger Monitor",
-            `Exec=sh -c "cd '${safeAppDir}' && npm run start"`,
-            "Terminal=false",
-            "X-GNOME-Autostart-enabled=true",
-            "Categories=Utility;System;",
-            "",
-          ].join("\n");
-          fs.writeFileSync(file, desktopEntry, "utf8");
-        } else if (fs.existsSync(file)) {
-          fs.unlinkSync(file);
-        }
-      } catch {
-        // Ignore if sandbox filesystem forbids writing $HOME/.config/autostart
+      const file = getLinuxAutostartFile();
+      if (enabled) {
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        const command = [process.execPath, "--import", tsxLoader, serverEntry]
+          .map(desktopExecArg)
+          .join(" ");
+        const desktopEntry = [
+          "[Desktop Entry]",
+          "Type=Application",
+          "Name=VoltTray",
+          "Comment=Local Battery & Charger Monitor",
+          `Exec=${command}`,
+          `Path=${desktopString(process.cwd())}`,
+          "Terminal=false",
+          "X-GNOME-Autostart-enabled=true",
+          "Categories=Utility;System;",
+          "",
+        ].join("\n");
+        fs.writeFileSync(file, desktopEntry, "utf8");
+      } else {
+        fs.rmSync(file, { force: true });
       }
+    } else {
+      store.saveState({ settings: { ...store.loadState().settings, launchAtLogin: enabled } });
     }
 
     res.json({ ok: true, enabled });
