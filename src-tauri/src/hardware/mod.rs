@@ -6,6 +6,8 @@ use std::path::Path;
 
 #[cfg(target_os = "linux")]
 mod bluez;
+#[cfg(target_os = "windows")]
+mod windows_ble;
 #[cfg(target_os = "linux")]
 mod device_groups;
 #[cfg(target_os = "linux")]
@@ -50,7 +52,7 @@ pub struct BatteryComponent {
     pub charging: bool,
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "windows"))]
 fn bluetooth_identity(native_path: &str) -> Option<String> {
     let address = native_path.rsplit("dev_").next()?.replace('_', ":");
     let parts: Vec<_> = address.split(':').collect();
@@ -59,6 +61,25 @@ fn bluetooth_identity(native_path: &str) -> Option<String> {
             .iter()
             .all(|p| p.len() == 2 && p.bytes().all(|c| c.is_ascii_hexdigit())))
     .then(|| format!("bluetooth:{}", address.to_ascii_lowercase()))
+}
+
+#[cfg(any(target_os = "linux", target_os = "windows"))]
+fn merge_bluetooth_readings(devices: &mut Vec<PeripheralDeviceDto>, readings: Vec<PeripheralDeviceDto>) {
+    for mut reading in readings {
+        if let Some(existing) = devices
+            .iter_mut()
+            .find(|device| device.device_id == reading.device_id)
+        {
+            if reading.battery_available && !existing.battery_available {
+                existing.battery_pct = reading.battery_pct;
+                existing.battery_available = true;
+                existing.battery_source = reading.battery_source;
+            }
+        } else {
+            reading.slot_id = format!("slot_{}", devices.len() + 1);
+            devices.push(reading);
+        }
+    }
 }
 
 #[cfg(target_os = "linux")]
@@ -1048,7 +1069,7 @@ pub fn probe_linux_snapshot() -> (bool, Vec<PeripheralDeviceDto>) {
     let usb_hidraw_devs = probe_usb_hidraw();
 
     merge_linux_devices(&mut merged, up_devs);
-    bluez::enrich(&mut merged, bluez::probe());
+    merge_bluetooth_readings(&mut merged, bluez::probe());
     merge_linux_devices(&mut merged, razer_devs);
     merge_linux_devices(&mut merged, headset_devs);
     merge_linux_devices(&mut merged, usb_hidraw_devs);
@@ -1079,6 +1100,13 @@ pub fn probe_linux_snapshot() -> (bool, Vec<PeripheralDeviceDto>) {
 
 #[cfg(target_os = "windows")]
 pub fn probe_peripherals() -> Vec<PeripheralDeviceDto> {
+    let mut devices = probe_windows_pnp();
+    merge_bluetooth_readings(&mut devices, windows_ble::probe());
+    devices
+}
+
+#[cfg(target_os = "windows")]
+fn probe_windows_pnp() -> Vec<PeripheralDeviceDto> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
@@ -1211,7 +1239,14 @@ pub fn probe_peripherals() -> Vec<PeripheralDeviceDto> {
                 "other",
             );
             if !inst.is_empty() {
-                dto.device_id = Some(format!("winpnp:{}", inst));
+                dto.device_id = inst
+                    .split_once("dev_")
+                    .filter(|_| inst.starts_with("bthenum\\") || inst.starts_with("bthle\\"))
+                    .and_then(|(_, tail)| {
+                        let value = tail.split(['\\', '&', '_']).next()?;
+                        windows_ble::address_identity(value)
+                    })
+                    .or_else(|| Some(format!("winpnp:{}", inst)));
             }
             dto.battery_available = pct.is_some();
             dto.battery_source = pct.map(|_| "Windows PnP".to_string());
