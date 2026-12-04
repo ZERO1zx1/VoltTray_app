@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.1] - 2026-12-04
+
+### Improved
+- Detect more connected peripherals and read standard Bluetooth LE battery levels on Windows and Linux where available.
+- Keep connected Windows BLE devices visible when they do not report battery levels.
+- Refresh the bilingual landing page with a clearer download link and accurate install-command copy feedback.
+
+### Fixed
+- Make Linux local-server autostart invoke the installed Node runtime and preserve the configured port.
+- Share hardware scans across local API clients and return current settings after a scan finishes.
+- Report settings write failures and retain the previous saved state when a write fails.
+
 ## [1.0.0] - 2026-11-22
 
 ### Added

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 
 export const REPO_SLUG = "ZERO1zx1/VoltTray_app";
 export const APP_ID = "app.volttray.monitor";
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.0.1";
 
 export const CLI_STRINGS = {
   en: {

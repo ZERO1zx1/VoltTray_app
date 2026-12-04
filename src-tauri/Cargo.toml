@@ -1,6 +1,6 @@
 [package]
 name = "volttray"
-version = "1.0.0"
+version = "1.0.1"
 description = "Lightweight local peripheral battery monitor for Windows and Linux"
 authors = ["VoltTray"]
 edition = "2021"
