@@ -4121,6 +4121,8 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tauri-plugin-single-instance",
+ "windows",
+ "windows-future",
 ]
 
 [[package]]
