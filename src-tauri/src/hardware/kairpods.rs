@@ -119,7 +119,7 @@ pub(super) fn enrich(devices: &mut Vec<PeripheralDeviceDto>, readings: Vec<Perip
         {
             reading.slot_id = existing.slot_id.clone();
             *existing = reading;
-        } else if devices.len() < 8 {
+        } else {
             reading.slot_id = format!("slot_{}", devices.len() + 1);
             devices.push(reading);
         }
