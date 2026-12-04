@@ -6,8 +6,6 @@ use std::path::Path;
 
 #[cfg(target_os = "linux")]
 mod bluez;
-#[cfg(target_os = "windows")]
-mod windows_ble;
 #[cfg(target_os = "linux")]
 mod device_groups;
 #[cfg(target_os = "linux")]
@@ -16,6 +14,8 @@ mod kairpods;
 mod m220;
 #[cfg(target_os = "linux")]
 mod usb_identity;
+#[cfg(target_os = "windows")]
+mod windows_ble;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -64,7 +64,10 @@ fn bluetooth_identity(native_path: &str) -> Option<String> {
 }
 
 #[cfg(any(target_os = "linux", target_os = "windows"))]
-fn merge_bluetooth_readings(devices: &mut Vec<PeripheralDeviceDto>, readings: Vec<PeripheralDeviceDto>) {
+fn merge_bluetooth_readings(
+    devices: &mut Vec<PeripheralDeviceDto>,
+    readings: Vec<PeripheralDeviceDto>,
+) {
     for mut reading in readings {
         if let Some(existing) = devices
             .iter_mut()
