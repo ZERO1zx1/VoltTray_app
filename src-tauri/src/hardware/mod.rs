@@ -5,6 +5,8 @@ use std::fs;
 use std::path::Path;
 
 #[cfg(target_os = "linux")]
+mod bluez;
+#[cfg(target_os = "linux")]
 mod device_groups;
 #[cfg(target_os = "linux")]
 mod kairpods;
@@ -829,9 +831,6 @@ fn probe_usb_hidraw() -> Vec<PeripheralDeviceDto> {
         (kind.is_none(), number)
     });
     for entry in entries {
-        if out.len() >= 8 {
-            break;
-        }
         let uevent = read_trimmed(&entry.path().join("device/uevent"));
         if uevent.is_empty() {
             continue;
@@ -968,9 +967,6 @@ fn probe_usb_hidraw() -> Vec<PeripheralDeviceDto> {
 #[cfg(target_os = "linux")]
 fn merge_linux_devices(merged: &mut Vec<PeripheralDeviceDto>, extra: Vec<PeripheralDeviceDto>) {
     for dev in extra {
-        if merged.len() >= 8 {
-            break;
-        }
         if !dev.battery_available {
             let covered = merged.iter().any(|ex| {
                 ex.battery_available
@@ -1052,6 +1048,7 @@ pub fn probe_linux_snapshot() -> (bool, Vec<PeripheralDeviceDto>) {
     let usb_hidraw_devs = probe_usb_hidraw();
 
     merge_linux_devices(&mut merged, up_devs);
+    bluez::enrich(&mut merged, bluez::probe());
     merge_linux_devices(&mut merged, razer_devs);
     merge_linux_devices(&mut merged, headset_devs);
     merge_linux_devices(&mut merged, usb_hidraw_devs);
@@ -1091,7 +1088,7 @@ pub fn probe_peripherals() -> Vec<PeripheralDeviceDto> {
     let ps_script = r#"
       $sys = @(Get-CimInstance -ClassName Win32_Battery -ErrorAction SilentlyContinue | ForEach-Object {
         [PSCustomObject]@{
-          Pct = [int]$_.EstimatedChargeRemaining
+          Pct = $_.EstimatedChargeRemaining
           Status = [int]$_.BatteryStatus
         }
       })
@@ -1105,10 +1102,10 @@ pub fn probe_peripherals() -> Vec<PeripheralDeviceDto> {
       } catch {}
       $pnp = @(Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | ForEach-Object {
         $prop = Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName '{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2' -ErrorAction SilentlyContinue
-        if (($prop -and $prop.Data -ne $null) -or $_.Class -eq 'Mouse') {
+        if (($prop -and $prop.Data -ne $null) -or $_.Class -in @('Mouse', 'Keyboard')) {
           [PSCustomObject]@{
             Name = $_.FriendlyName
-            Battery = $(if ($prop -and $prop.Data -ne $null) { [int]$prop.Data } else { $null })
+            Battery = $(if ($prop -and $prop.Data -ne $null) { $prop.Data } else { $null })
             Class = $_.Class
             InstanceId = $_.InstanceId
           }
@@ -1141,9 +1138,6 @@ pub fn probe_peripherals() -> Vec<PeripheralDeviceDto> {
 
     if let Some(sys_items) = root.get("System").and_then(|v| v.as_array()) {
         for item in sys_items {
-            if devices.len() >= 8 {
-                break;
-            }
             if let Some(pct) = item.get("Pct").and_then(|v| v.as_u64()) {
                 let status_code = item.get("Status").and_then(|v| v.as_u64()).unwrap_or(1);
                 let charging_state = if status_code == 3 {
@@ -1176,16 +1170,21 @@ pub fn probe_peripherals() -> Vec<PeripheralDeviceDto> {
 
     if let Some(pnp_items) = root.get("Pnp").and_then(|v| v.as_array()) {
         for item in pnp_items {
-            if devices.len() >= 8 {
-                break;
-            }
-            let fname = item.get("Name").and_then(|v| v.as_str()).unwrap_or("Mouse");
+            let class = item["Class"].as_str().unwrap_or_default();
+            let fallback = match class {
+                "Mouse" => "Mouse",
+                "Keyboard" => "Keyboard",
+                _ => "Device",
+            };
+            let fname = item["Name"]
+                .as_str()
+                .filter(|name| !name.trim().is_empty())
+                .unwrap_or(fallback);
             let pct = item
                 .get("Battery")
                 .and_then(|v| v.as_u64())
                 .filter(|v| *v <= 100);
-            let is_mouse = item.get("Class").and_then(|v| v.as_str()) == Some("Mouse");
-            if pct.is_none() && !is_mouse {
+            if pct.is_none() && !matches!(class, "Mouse" | "Keyboard") {
                 continue;
             }
             let inst = item
@@ -1194,16 +1193,11 @@ pub fn probe_peripherals() -> Vec<PeripheralDeviceDto> {
                 .unwrap_or("")
                 .to_lowercase();
             let is_bt = inst.contains("bth") || has_bluetooth_token(fname);
-            let conn = if is_bt { "bluetooth" } else { "wired_usb" };
-            let driver = if is_bt {
-                "standard_ble_bas"
-            } else {
-                "upower_generic"
-            };
-            let (dev_type, label_en, label_mn) = if is_mouse {
-                ("mouse", "Mouse", "Хулгана")
-            } else {
-                infer_type(fname, fname, "Device")
+            let conn = if is_bt { "bluetooth" } else { "unknown" };
+            let (dev_type, label_en, label_mn) = match class {
+                "Mouse" => ("mouse", "Mouse", "Хулгана"),
+                "Keyboard" => ("keyboard", "Keyboard", "Гар"),
+                _ => infer_type(fname, fname, "Device"),
             };
             let mut dto = make_device_dto(
                 devices.len(),
@@ -1212,13 +1206,9 @@ pub fn probe_peripherals() -> Vec<PeripheralDeviceDto> {
                 label_mn,
                 fname,
                 pct.unwrap_or(0) as u8,
-                if pct.is_some() {
-                    "discharging"
-                } else {
-                    "unknown"
-                },
+                "unknown",
                 conn,
-                driver,
+                "other",
             );
             if !inst.is_empty() {
                 dto.device_id = Some(format!("winpnp:{}", inst));
