@@ -50,3 +50,19 @@ The generic mouse change uses kernel input capabilities on Linux and the Windows
 All providers must be read-only. They may enumerate devices and read battery/status reports, but must not pair Bluetooth devices, change DPI/RGB/audio, write firmware, set charge limits, or send vendor configuration reports. External provider code and protocols remain attributed to their upstream projects; VoltTray's adapter code must preserve their licenses and notices.
 
 The current repository has no new native SDK dependency. This keeps the Windows/Linux release small and avoids shipping an unverified proprietary protocol implementation.
+
+## Device coverage follow-up
+
+The native probes no longer stop at eight devices. Windows lists present Mouse
+and Keyboard class nodes when PnP has no battery reading and leaves the
+transport unknown when it cannot establish Bluetooth. Linux uses BlueZ
+Device1 for connected Bluetooth devices and same-object Battery1 for optional
+battery readings. The BlueZ provider requires system bus access and
+`busctl` with JSON support. A missing provider leaves existing sensors usable.
+
+Validate inventory and telemetry separately on real Windows and Linux
+hardware. Cover BLE mouse/keyboard/headset/controller, a wired peripheral,
+two identical peripherals, and a proprietary receiver. Check disconnect and
+reconnect, unknown charge, and a valid zero reading. Windows GATT, composite
+device grouping, Bluetooth component batteries on separate objects, and
+proprietary receiver adapters require further implementation and fixtures.
