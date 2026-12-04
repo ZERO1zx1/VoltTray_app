@@ -70,24 +70,6 @@ pub(super) fn probe() -> Vec<PeripheralDeviceDto> {
     }
 }
 
-pub(super) fn enrich(devices: &mut Vec<PeripheralDeviceDto>, readings: Vec<PeripheralDeviceDto>) {
-    for mut reading in readings {
-        if let Some(existing) = devices
-            .iter_mut()
-            .find(|device| device.device_id == reading.device_id)
-        {
-            if reading.battery_available && !existing.battery_available {
-                existing.battery_pct = reading.battery_pct;
-                existing.battery_available = true;
-                existing.battery_source = reading.battery_source;
-            }
-        } else {
-            reading.slot_id = format!("slot_{}", devices.len() + 1);
-            devices.push(reading);
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
