@@ -107,6 +107,9 @@ mod tests {
         assert_eq!(readings.iter().filter(|d| d.battery_available).count(), 1);
         let zero = readings.iter().find(|d| d.battery_available).unwrap();
         assert_eq!(zero.battery_pct, 0);
-        assert_eq!(zero.device_id.as_deref(), Some("bluetooth:aa:bb:cc:dd:ee:00"));
+        assert_eq!(
+            zero.device_id.as_deref(),
+            Some("bluetooth:aa:bb:cc:dd:ee:00")
+        );
     }
 }
