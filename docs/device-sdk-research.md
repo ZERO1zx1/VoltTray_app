@@ -66,3 +66,13 @@ two identical peripherals, and a proprietary receiver. Check disconnect and
 reconnect, unknown charge, and a valid zero reading. Windows GATT, composite
 device grouping, Bluetooth component batteries on separate objects, and
 proprietary receiver adapters require further implementation and fixtures.
+
+## Windows BLE provider
+
+Windows now queries the standard GATT Battery Service and Battery Level
+characteristic on connected BLE endpoints. It shares exact Bluetooth-address
+matching and battery fallback precedence with the Linux BlueZ provider.
+Existing OS readings take precedence when present. A response must contain
+one byte in the range 0–100; multiple battery service instances are left to a
+component-aware adapter. Windows GATT access and receiver coverage need
+physical-device validation.
