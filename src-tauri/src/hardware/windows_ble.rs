@@ -1,6 +1,6 @@
 use super::{bluetooth_identity, infer_type, make_device_dto, PeripheralDeviceDto};
 use std::time::{Duration, Instant};
-use windows::core::{RuntimeType, GUID};
+use windows::core::{RuntimeType, GUID, HSTRING};
 use windows::Devices::Bluetooth::GenericAttributeProfile::GattCommunicationStatus;
 use windows::Devices::Bluetooth::{
     BluetoothCacheMode, BluetoothConnectionStatus, BluetoothLEDevice,
@@ -41,6 +41,9 @@ fn wait<T: RuntimeType + 'static>(
 }
 
 fn battery_level(device: &BluetoothLEDevice, deadline: Instant) -> Option<u8> {
+    if Instant::now() >= deadline {
+        return None;
+    }
     let services = wait(
         device.GetGattServicesForUuidAsync(BATTERY_SERVICE),
         deadline,
@@ -81,71 +84,94 @@ fn battery_level(device: &BluetoothLEDevice, deadline: Instant) -> Option<u8> {
     (percent <= 100).then_some(percent)
 }
 
+struct WinRtApartment;
+
+impl WinRtApartment {
+    fn initialize() -> Option<Self> {
+        unsafe { RoInitialize(RO_INIT_MULTITHREADED) }.ok()?;
+        Some(Self)
+    }
+}
+
+impl Drop for WinRtApartment {
+    fn drop(&mut self) {
+        unsafe { RoUninitialize() };
+    }
+}
+
+fn read_endpoint(endpoint_id: &str, name: &str, deadline: Instant) -> Option<PeripheralDeviceDto> {
+    let _apartment = WinRtApartment::initialize()?;
+    let device = wait(
+        BluetoothLEDevice::FromIdAsync(&HSTRING::from(endpoint_id)),
+        deadline,
+    )?;
+    let address = device.BluetoothAddress().ok()?;
+    let id = address_identity(&format!("{address:012x}"))?;
+    let percent = battery_level(&device, deadline);
+    let (kind, label_en, label_mn) = infer_type(name, name, "Device");
+    let mut reading = make_device_dto(
+        0,
+        kind,
+        label_en,
+        label_mn,
+        name,
+        percent.unwrap_or_default(),
+        "unknown",
+        "bluetooth",
+        if percent.is_some() {
+            "standard_ble_bas"
+        } else {
+            "other"
+        },
+    );
+    reading.device_id = Some(id);
+    reading.battery_available = percent.is_some();
+    reading.battery_source = percent.map(|_| "Windows BLE GATT".into());
+    Some(reading)
+}
+
 fn read_connected_devices() -> Option<Vec<PeripheralDeviceDto>> {
-    let deadline = Instant::now() + Duration::from_secs(3);
+    let _apartment = WinRtApartment::initialize()?;
     let selector = BluetoothLEDevice::GetDeviceSelectorFromConnectionStatus(
         BluetoothConnectionStatus::Connected,
     )
     .ok()?;
     let endpoints = wait(
         DeviceInformation::FindAllAsyncAqsFilter(&selector),
-        deadline,
+        Instant::now() + Duration::from_secs(3),
     )?;
-    let mut readings = Vec::new();
+
+    // Start every endpoint read before waiting so a slow GATT device cannot delay the others.
+    let deadline = Instant::now() + Duration::from_secs(3);
+    let mut workers = Vec::new();
     for endpoint in endpoints {
-        if Instant::now() >= deadline {
-            break;
-        }
         let Ok(endpoint_id) = endpoint.Id() else {
             continue;
         };
-        let Some(device) = wait(BluetoothLEDevice::FromIdAsync(&endpoint_id), deadline) else {
-            continue;
-        };
-        let Ok(address) = device.BluetoothAddress() else {
-            continue;
-        };
-        let Some(id) = address_identity(&format!("{address:012x}")) else {
-            continue;
-        };
-        let Some(percent) = battery_level(&device, deadline) else {
-            continue;
-        };
+        let endpoint_id = endpoint_id.to_string();
         let name = endpoint
             .Name()
             .map(|name| name.to_string())
             .unwrap_or_default();
-        let (kind, label_en, label_mn) = infer_type(&name, &name, "Device");
-        let mut reading = make_device_dto(
-            0,
-            kind,
-            label_en,
-            label_mn,
-            &name,
-            percent,
-            "unknown",
-            "bluetooth",
-            "standard_ble_bas",
-        );
-        reading.device_id = Some(id);
-        reading.battery_source = Some("Windows BLE GATT".into());
-        readings.push(reading);
+        if let Ok(worker) = std::thread::Builder::new()
+            .spawn(move || read_endpoint(&endpoint_id, &name, deadline))
+        {
+            workers.push(worker);
+        }
     }
-    Some(readings)
+    Some(
+        workers
+            .into_iter()
+            .filter_map(|worker| worker.join().ok().flatten())
+            .collect(),
+    )
 }
 
 pub(super) fn probe() -> Vec<PeripheralDeviceDto> {
-    // Use a separate MTA thread regardless of the caller's COM apartment.
-    std::thread::spawn(|| {
-        if unsafe { RoInitialize(RO_INIT_MULTITHREADED) }.is_err() {
-            return Vec::new();
-        }
-        let readings = read_connected_devices().unwrap_or_default();
-        unsafe { RoUninitialize() };
-        readings
-    })
-    .join()
-    .unwrap_or_default()
+    // Enumerate from an MTA thread regardless of the caller's COM apartment.
+    std::thread::spawn(|| read_connected_devices().unwrap_or_default())
+        .join()
+        .unwrap_or_default()
 }
 
 #[cfg(test)]

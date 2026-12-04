@@ -74,6 +74,7 @@ export interface Dictionary {
   errors: {
     autostartFailed: string;
     pinFailed: string;
+    saveFailed: string;
     refreshFailed: string;
     dismiss: string;
   };
@@ -162,6 +163,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     errors: {
       autostartFailed: "Could not update launch-at-login setting.",
       pinFailed: "Could not update window pin state.",
+      saveFailed: "Could not save settings.",
       refreshFailed: "Could not refresh hardware status.",
       dismiss: "Dismiss",
     },
@@ -248,6 +250,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     errors: {
       autostartFailed: "Систем асахад хамт эхлэх тохиргоог шинэчилж чадсангүй.",
       pinFailed: "Цонх бэхлэх төлөвийг өөрчилж чадсангүй.",
+      saveFailed: "Тохиргоог хадгалж чадсангүй.",
       refreshFailed: "Төхөөрөмжийн төлөвийг шинэчилж чадсангүй.",
       dismiss: "Хаах",
     },

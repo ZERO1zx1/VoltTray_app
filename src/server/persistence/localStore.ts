@@ -77,7 +77,6 @@ export class LocalDiskStore {
         ...(next.settings ?? {}),
       }),
     };
-    this.cachedState = merged;
     this.ensureDir();
     const tmpPath = `${this.statePath}.tmp`;
     fs.writeFileSync(tmpPath, JSON.stringify(merged, null, 2), {
@@ -85,6 +84,7 @@ export class LocalDiskStore {
       mode: 0o600,
     });
     fs.renameSync(tmpPath, this.statePath);
+    this.cachedState = merged;
     return merged;
   }
 }
