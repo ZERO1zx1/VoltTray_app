@@ -76,3 +76,9 @@ Existing OS readings take precedence when present. A response must contain
 one byte in the range 0–100; multiple battery service instances are left to a
 component-aware adapter. Windows GATT access and receiver coverage need
 physical-device validation.
+
+For the Windows BLE check, use a connected device with a standard Battery
+Level characteristic and compare the app reading with the OS or vendor tool.
+Repeat after disconnecting and reconnecting. Check that an inaccessible or
+unsupported GATT service leaves existing PnP results available and that a
+valid zero remains a measured reading.
