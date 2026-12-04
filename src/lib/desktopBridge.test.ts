@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   isTauriDesktopRuntime,
+  persistLocalSettings,
   setWidgetPinned,
   toggleOsAutostart,
 } from "./desktopBridge";
+import { INITIAL_SETTINGS } from "./defaults";
 
 test("desktopBridge propagates autostart errors instead of swallowing them", async () => {
   assert.equal(isTauriDesktopRuntime(), false);
@@ -40,6 +42,19 @@ test("desktopBridge propagates autostart errors instead of swallowing them", asy
     // Web runtime pin returns typed ok result cleanly
     const pinRes = await setWidgetPinned(true);
     assert.deepEqual(pinRes, { ok: true, pinned: true });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("settings persistence reports a failed HTTP write", async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    globalThis.fetch = async () => new Response(null, { status: 500 });
+    await assert.rejects(persistLocalSettings(INITIAL_SETTINGS), /HTTP 500/);
+
+    globalThis.fetch = async () => new Response(null, { status: 204 });
+    await persistLocalSettings(INITIAL_SETTINGS);
   } finally {
     globalThis.fetch = originalFetch;
   }

@@ -59,7 +59,7 @@
               </div>
 
               <h1 data-i18n="hero_title">
-                Бүх төхөөрөмжийн цэнэг трэй дээр нэг товшилтоор.
+                Төхөөрөмжийн цэнэгээ нэг дор хар.
               </h1>
 
               <p class="hero-sub" data-i18n="hero_sub">
@@ -78,13 +78,13 @@
                   Нэг командаар суулгах
                 </a>
                 <a
-                  href="https://github.com/ZERO1zx1/VoltTray_app"
+                  href="https://github.com/ZERO1zx1/VoltTray_app/releases/latest"
                   target="_blank"
                   rel="noreferrer"
                   class="btn btn-secondary"
                   data-i18n="hero_cta_secondary"
                 >
-                  GitHub эх код харах
+                  Хувилбар татах
                 </a>
               </div>
 
@@ -106,14 +106,13 @@
                 </div>
                 <div class="quick-bar-cmd">
                   <code id="quick-cmd"
-                    >curl -fsSL
-                    https://raw.githubusercontent.com/ZERO1zx1/VoltTray_app/main/scripts/install.sh
-                    | bash</code
+                    >curl -fsSL https://raw.githubusercontent.com/ZERO1zx1/VoltTray_app/main/scripts/install.sh | bash</code
                   >
                   <button
                     type="button"
                     class="copy-btn"
                     id="quick-copy"
+                    aria-live="polite"
                     data-i18n="copy_btn"
                   >
                     Хуулах
@@ -563,6 +562,7 @@
                   type="button"
                   class="copy-btn"
                   id="inst-copy"
+                  aria-live="polite"
                   data-i18n="copy_btn"
                 >
                   Хуулах
@@ -637,14 +637,15 @@
           nav_faq: "Асуулт",
           nav_cta: "Суулгах",
           hero_kicker: "Windows ба Linux · Tauri v2 + Rust · MIT Нээлттэй Эх",
-          hero_title: "Бүх төхөөрөмжийн цэнэг трэй дээр нэг товшилтоор.",
+          hero_title: "Төхөөрөмжийн цэнэгээ нэг дор хар.",
           hero_sub:
             "VoltTray нь таны зөөврийн компьютер, Bluetooth чихэвч болон 2.4GHz утасгүй хулганын бодит цэнэгийг системийн трэй дотроос харуулна—нэмэлт ачаалалгүй, гадагш өгөгдөл илгээхгүй, зөвхөн унших аюулгүй горимтой.",
           hero_cta_primary: "Нэг командаар суулгах",
-          hero_cta_secondary: "GitHub эх код харах",
+          hero_cta_secondary: "Хувилбар татах",
           quick_label: "Шууд суулгах",
           copy_btn: "Хуулах",
           copied: "Хууллаа",
+          copy_failed: "Хуулж чадсангүй",
           mock_ac: "Цэнэглэгч залгагдсан",
           mock_count: "4 төхөөрөмж",
           mock_sys: "Компьютерын батарей",
@@ -731,14 +732,15 @@
           nav_faq: "FAQ",
           nav_cta: "Install",
           hero_kicker: "Windows & Linux · Tauri v2 + Rust · MIT Open Source",
-          hero_title: "Every peripheral battery, one calm tray click away.",
+          hero_title: "See your battery levels at a glance.",
           hero_sub:
             "VoltTray lives quietly in your system tray and reads real battery levels from your laptop, Bluetooth earbuds, and 2.4GHz wireless mouse—with zero bloat, zero outbound telemetry, and strict read-only safety.",
           hero_cta_primary: "Install in One Command",
-          hero_cta_secondary: "View Source on GitHub",
+          hero_cta_secondary: "Download latest release",
           quick_label: "Quick install",
           copy_btn: "Copy",
           copied: "Copied",
+          copy_failed: "Copy failed",
           mock_ac: "AC charger connected",
           mock_count: "4 devices",
           mock_sys: "System Battery",
@@ -886,13 +888,17 @@
 
       function bindCopy(btnId, codeId) {
         const btn = document.getElementById(btnId);
+        let resetLabel;
         btn.addEventListener("click", async () => {
           const text = document.getElementById(codeId).textContent;
           try {
             await navigator.clipboard.writeText(text);
-          } catch {}
-          btn.textContent = copy[lang].copied;
-          setTimeout(() => {
+            btn.textContent = copy[lang].copied;
+          } catch {
+            btn.textContent = copy[lang].copy_failed;
+          }
+          clearTimeout(resetLabel);
+          resetLabel = setTimeout(() => {
             btn.textContent = copy[lang].copy_btn;
           }, 1800);
         });

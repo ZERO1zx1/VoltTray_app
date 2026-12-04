@@ -64,6 +64,7 @@ export default function App() {
 
   const isDesktop = isTauriDesktopRuntime();
   const alertedRef = useRef<Set<string>>(new Set());
+  const settingsSaveQueue = useRef(Promise.resolve());
   const lastSavedSettingsRef = useRef<AppSettings | null>(null);
   const settingsRef = useRef<AppSettings>(settings);
   const pinnedRef = useRef<boolean>(pinned);
@@ -213,18 +214,24 @@ export default function App() {
     document.documentElement.lang = settings.locale;
   }, [settings.locale]);
 
-  // Persist settings ONLY when settings actually changed (prevents disk thrashing)
   useEffect(() => {
     if (!hydrated) return;
-    if (
-      lastSavedSettingsRef.current &&
-      settingsEqual(lastSavedSettingsRef.current, settings)
-    ) {
-      return;
-    }
-    lastSavedSettingsRef.current = settings;
-    void persistLocalSettings(settings);
-  }, [hydrated, settings]);
+
+    settingsSaveQueue.current = settingsSaveQueue.current.then(async () => {
+      if (
+        lastSavedSettingsRef.current &&
+        settingsEqual(lastSavedSettingsRef.current, settings)
+      ) {
+        return;
+      }
+      try {
+        await persistLocalSettings(settings);
+        lastSavedSettingsRef.current = settings;
+      } catch {
+        showErrorBanner(DICTIONARIES[settingsRef.current.locale].errors.saveFailed);
+      }
+    });
+  }, [hydrated, settings, showErrorBanner]);
 
   // Web-fallback low-battery alerts (Tauri handles this natively in background Rust daemon)
   useEffect(() => {

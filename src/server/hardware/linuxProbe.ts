@@ -1083,7 +1083,7 @@ export function detectHostEnvironment(): HostEnvironmentInfo {
     displayServer = "x11";
   }
 
-  const probed = probeLocalLinuxDevices();
+  const sysfsDeviceCount = probeLocalLinuxSysfs().length;
   const rssMb =
     Math.round((process.memoryUsage().rss / (1024 * 1024)) * 10) / 10;
 
@@ -1091,7 +1091,7 @@ export function detectHostEnvironment(): HostEnvironmentInfo {
     os: osName,
     displayServer,
     distro: detectLinuxDistro(),
-    sysfsDeviceCount: probed.length,
+    sysfsDeviceCount,
     memoryRssMb: rssMb,
   };
 }

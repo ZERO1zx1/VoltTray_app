@@ -90,24 +90,17 @@ export async function persistLocalSettings(
   settings: AppSettings,
 ): Promise<void> {
   if (isTauriDesktopRuntime()) {
-    try {
-      await invoke("save_local_state", {
-        payload: { settings },
-      });
-    } catch {
-      // Ignore desktop save error
-    }
+    await invoke("save_local_state", { payload: { settings } });
     return;
   }
 
-  try {
-    await fetch("/api/local/state", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ settings }),
-    });
-  } catch {
-    // Ignore local web save error
+  const response = await fetch("/api/local/state", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ settings }),
+  });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
   }
 }
 
