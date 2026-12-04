@@ -5,6 +5,8 @@ use std::fs;
 use std::path::Path;
 
 #[cfg(target_os = "linux")]
+mod bluez;
+#[cfg(target_os = "linux")]
 mod device_groups;
 #[cfg(target_os = "linux")]
 mod kairpods;
@@ -12,6 +14,8 @@ mod kairpods;
 mod m220;
 #[cfg(target_os = "linux")]
 mod usb_identity;
+#[cfg(target_os = "windows")]
+mod windows_ble;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -48,7 +52,7 @@ pub struct BatteryComponent {
     pub charging: bool,
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "windows"))]
 fn bluetooth_identity(native_path: &str) -> Option<String> {
     let address = native_path.rsplit("dev_").next()?.replace('_', ":");
     let parts: Vec<_> = address.split(':').collect();
@@ -57,6 +61,28 @@ fn bluetooth_identity(native_path: &str) -> Option<String> {
             .iter()
             .all(|p| p.len() == 2 && p.bytes().all(|c| c.is_ascii_hexdigit())))
     .then(|| format!("bluetooth:{}", address.to_ascii_lowercase()))
+}
+
+#[cfg(any(target_os = "linux", target_os = "windows"))]
+fn merge_bluetooth_readings(
+    devices: &mut Vec<PeripheralDeviceDto>,
+    readings: Vec<PeripheralDeviceDto>,
+) {
+    for mut reading in readings {
+        if let Some(existing) = devices
+            .iter_mut()
+            .find(|device| device.device_id == reading.device_id)
+        {
+            if reading.battery_available && !existing.battery_available {
+                existing.battery_pct = reading.battery_pct;
+                existing.battery_available = true;
+                existing.battery_source = reading.battery_source;
+            }
+        } else {
+            reading.slot_id = format!("slot_{}", devices.len() + 1);
+            devices.push(reading);
+        }
+    }
 }
 
 #[cfg(target_os = "linux")]
@@ -829,9 +855,6 @@ fn probe_usb_hidraw() -> Vec<PeripheralDeviceDto> {
         (kind.is_none(), number)
     });
     for entry in entries {
-        if out.len() >= 8 {
-            break;
-        }
         let uevent = read_trimmed(&entry.path().join("device/uevent"));
         if uevent.is_empty() {
             continue;
@@ -968,9 +991,6 @@ fn probe_usb_hidraw() -> Vec<PeripheralDeviceDto> {
 #[cfg(target_os = "linux")]
 fn merge_linux_devices(merged: &mut Vec<PeripheralDeviceDto>, extra: Vec<PeripheralDeviceDto>) {
     for dev in extra {
-        if merged.len() >= 8 {
-            break;
-        }
         if !dev.battery_available {
             let covered = merged.iter().any(|ex| {
                 ex.battery_available
@@ -1052,6 +1072,7 @@ pub fn probe_linux_snapshot() -> (bool, Vec<PeripheralDeviceDto>) {
     let usb_hidraw_devs = probe_usb_hidraw();
 
     merge_linux_devices(&mut merged, up_devs);
+    merge_bluetooth_readings(&mut merged, bluez::probe());
     merge_linux_devices(&mut merged, razer_devs);
     merge_linux_devices(&mut merged, headset_devs);
     merge_linux_devices(&mut merged, usb_hidraw_devs);
@@ -1082,6 +1103,13 @@ pub fn probe_linux_snapshot() -> (bool, Vec<PeripheralDeviceDto>) {
 
 #[cfg(target_os = "windows")]
 pub fn probe_peripherals() -> Vec<PeripheralDeviceDto> {
+    let mut devices = probe_windows_pnp();
+    merge_bluetooth_readings(&mut devices, windows_ble::probe());
+    devices
+}
+
+#[cfg(target_os = "windows")]
+fn probe_windows_pnp() -> Vec<PeripheralDeviceDto> {
     use std::os::windows::process::CommandExt;
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
@@ -1091,7 +1119,7 @@ pub fn probe_peripherals() -> Vec<PeripheralDeviceDto> {
     let ps_script = r#"
       $sys = @(Get-CimInstance -ClassName Win32_Battery -ErrorAction SilentlyContinue | ForEach-Object {
         [PSCustomObject]@{
-          Pct = [int]$_.EstimatedChargeRemaining
+          Pct = $_.EstimatedChargeRemaining
           Status = [int]$_.BatteryStatus
         }
       })
@@ -1105,10 +1133,11 @@ pub fn probe_peripherals() -> Vec<PeripheralDeviceDto> {
       } catch {}
       $pnp = @(Get-PnpDevice -PresentOnly -ErrorAction SilentlyContinue | ForEach-Object {
         $prop = Get-PnpDeviceProperty -InstanceId $_.InstanceId -KeyName '{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2' -ErrorAction SilentlyContinue
-        if ($prop -and $prop.Data -ne $null) {
+        if (($prop -and $prop.Data -ne $null) -or $_.Class -in @('Mouse', 'Keyboard')) {
           [PSCustomObject]@{
             Name = $_.FriendlyName
-            Battery = [int]$prop.Data
+            Battery = $(if ($prop -and $prop.Data -ne $null) { $prop.Data } else { $null })
+            Class = $_.Class
             InstanceId = $_.InstanceId
           }
         }
@@ -1140,9 +1169,6 @@ pub fn probe_peripherals() -> Vec<PeripheralDeviceDto> {
 
     if let Some(sys_items) = root.get("System").and_then(|v| v.as_array()) {
         for item in sys_items {
-            if devices.len() >= 8 {
-                break;
-            }
             if let Some(pct) = item.get("Pct").and_then(|v| v.as_u64()) {
                 let status_code = item.get("Status").and_then(|v| v.as_u64()).unwrap_or(1);
                 let charging_state = if status_code == 3 {
@@ -1175,47 +1201,58 @@ pub fn probe_peripherals() -> Vec<PeripheralDeviceDto> {
 
     if let Some(pnp_items) = root.get("Pnp").and_then(|v| v.as_array()) {
         for item in pnp_items {
-            if devices.len() >= 8 {
-                break;
+            let class = item["Class"].as_str().unwrap_or_default();
+            let fallback = match class {
+                "Mouse" => "Mouse",
+                "Keyboard" => "Keyboard",
+                _ => "Device",
+            };
+            let fname = item["Name"]
+                .as_str()
+                .filter(|name| !name.trim().is_empty())
+                .unwrap_or(fallback);
+            let pct = item
+                .get("Battery")
+                .and_then(|v| v.as_u64())
+                .filter(|v| *v <= 100);
+            if pct.is_none() && !matches!(class, "Mouse" | "Keyboard") {
+                continue;
             }
-            let Some(fname) = item.get("Name").and_then(|v| v.as_str()) else {
-                continue;
-            };
-            let Some(pct) = item.get("Battery").and_then(|v| v.as_u64()) else {
-                continue;
-            };
             let inst = item
                 .get("InstanceId")
                 .and_then(|v| v.as_str())
                 .unwrap_or("")
                 .to_lowercase();
             let is_bt = inst.contains("bth") || has_bluetooth_token(fname);
-            let conn = if is_bt {
-                "bluetooth"
-            } else {
-                "usb_dongle_2_4ghz"
+            let conn = if is_bt { "bluetooth" } else { "unknown" };
+            let (dev_type, label_en, label_mn) = match class {
+                "Mouse" => ("mouse", "Mouse", "Хулгана"),
+                "Keyboard" => ("keyboard", "Keyboard", "Гар"),
+                _ => infer_type(fname, fname, "Device"),
             };
-            let driver = if is_bt {
-                "standard_ble_bas"
-            } else {
-                "upower_generic"
-            };
-            let (dev_type, label_en, label_mn) = infer_type(fname, fname, "Device");
             let mut dto = make_device_dto(
                 devices.len(),
                 dev_type,
                 label_en,
                 label_mn,
                 fname,
-                pct.min(100) as u8,
-                "discharging",
+                pct.unwrap_or(0) as u8,
+                "unknown",
                 conn,
-                driver,
+                "other",
             );
             if !inst.is_empty() {
-                dto.device_id = Some(format!("winpnp:{}", inst));
+                dto.device_id = inst
+                    .split_once("dev_")
+                    .filter(|_| inst.starts_with("bthenum\\") || inst.starts_with("bthle\\"))
+                    .and_then(|(_, tail)| {
+                        let value = tail.split(['\\', '&', '_']).next()?;
+                        windows_ble::address_identity(value)
+                    })
+                    .or_else(|| Some(format!("winpnp:{}", inst)));
             }
-            dto.battery_source = Some("Windows PnP".to_string());
+            dto.battery_available = pct.is_some();
+            dto.battery_source = pct.map(|_| "Windows PnP".to_string());
             devices.push(dto);
         }
     }
