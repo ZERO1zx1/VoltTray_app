@@ -1,6 +1,6 @@
 # VoltTray
 
-> VoltTray now lives at [VoltTray-Desktop](https://github.com/ZERO1zx1/VoltTray-Desktop). Get current installers from the [new Releases page](https://github.com/ZERO1zx1/VoltTray-Desktop/releases/latest).
+> VoltTray development has moved to [VoltTray-Desktop](https://github.com/ZERO1zx1/VoltTray-Desktop). Download the public [VoltTray v1.0.1 installers for Windows and Linux](https://github.com/ZERO1zx1/VoltTray_app/releases/tag/v1.0.1) from this repository.
 
 Local-first, read-only system tray battery monitor for **Windows** and **Linux**, built with **Tauri v2 (Rust)**, **React 19**, **TypeScript**, and **Tailwind CSS v4**.
 
