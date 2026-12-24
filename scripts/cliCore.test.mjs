@@ -15,7 +15,6 @@ test("parseCliArgs parses commands, flags, language, and rejects invalid argumen
     "--version",
     "v1.2.0",
     "--no-autostart",
-    "--m220-udev",
     "--dry-run",
     "--lang",
     "mn",
@@ -25,7 +24,6 @@ test("parseCliArgs parses commands, flags, language, and rejects invalid argumen
   assert.equal(parsed.source, "release");
   assert.equal(parsed.releaseTag, "v1.2.0");
   assert.equal(parsed.autostart, false);
-  assert.equal(parsed.m220Udev, true);
   assert.equal(parsed.dryRun, true);
   assert.equal(parsed.lang, "mn");
 
@@ -62,13 +60,13 @@ test("selectReleaseAsset picks platform-appropriate installers and ignores misma
 
 test("buildInstallPlan generates predictable Linux, Windows, and uninstall steps", () => {
   const linuxPlan = buildInstallPlan(
-    parseCliArgs(["install", "--from-source", "--autostart", "--m220-udev"]),
+    parseCliArgs(["install", "--from-source", "--autostart"]),
     { platform: "linux", homeDir: "/home/demo", hasLocalRepo: true },
   );
   assert.equal(linuxPlan.mode, "source");
   assert.deepEqual(
     linuxPlan.steps.map((s) => s.id),
-    ["build-tauri", "install-binary", "link-bin", "write-desktop-entry", "write-autostart", "install-m220-udev"],
+    ["build-tauri", "install-binary", "link-bin", "write-desktop-entry", "write-autostart"],
   );
 
   const winPlan = buildInstallPlan(

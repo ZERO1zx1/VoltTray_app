@@ -169,11 +169,11 @@
 
                 <div class="device-card">
                   <div class="device-head">
-                    <span class="device-name">Valkyrie VK M3 Lite</span>
+                    <span class="device-name">Wireless Mouse</span>
                     <span class="device-pct mid">68%</span>
                   </div>
                   <div class="device-sub" data-i18n="mock_mouse_sub">
-                    2.4GHz · Батарейгаар · M220 HID
+                    2.4GHz · Батарейгаар · UPower
                   </div>
                   <div class="device-bar">
                     <span class="bar-ok" style="width: 68%"></span>
@@ -182,11 +182,11 @@
 
                 <div class="device-card low">
                   <div class="device-head">
-                    <span class="device-name">AirPods Pro</span>
+                    <span class="device-name">Wireless Earbuds</span>
                     <span class="device-pct low">18%</span>
                   </div>
                   <div class="device-sub" data-i18n="mock_pods_sub">
-                    Bluetooth · Цэнэг бага · kAirPods
+                    Bluetooth · Цэнэг бага · BlueZ Battery1
                   </div>
                   <div class="device-bar">
                     <span class="bar-low" style="width: 18%"></span>
@@ -278,14 +278,14 @@
               </div>
               <div class="desk-item">
                 <strong data-i18n="d2_name">2.4GHz утасгүй хулгана</strong>
-                <span class="mono-sub">M220 HID (MI_02)</span>
+                <span class="mono-sub">UPower / HID++ sysfs</span>
                 <span class="mono-val" data-i18n="d2_val"
                   >68% · Батарейгаар</span
                 >
               </div>
               <div class="desk-item">
-                <strong data-i18n="d3_name">AirPods ба чихэвч</strong>
-                <span class="mono-sub">kAirPods D-Bus / BLE</span>
+                <strong data-i18n="d3_name">Bluetooth чихэвч</strong>
+                <span class="mono-sub">BlueZ Battery1 / BLE GATT</span>
                 <span class="mono-val" data-i18n="d3_val"
                   >Зүүн 18% · Баруун 24% · Кейс 72%</span
                 >
@@ -401,9 +401,9 @@
                   Firmware, LED, гарын оролтод хүрэхгүй
                 </h3>
                 <p data-i18n="c2_body">
-                  Linux udev дүрэм зөвхөн тухайн төхөөрөмжийн MI_02 телеметрийн
-                  сувагт хязгаарлагдсан — гарын hidraw төхөөрөмжид огт
-                  хандахгүй.
+                  VoltTray ямар ч custom udev дүрэм суулгадаггүй. Бүх унших
+                  ажиллагаа kernel-ийн power_supply, UPower, BlueZ Battery1
+                  интерфэйсээс л явагддаг.
                 </p>
               </div>
               <div class="audit-cols">
@@ -414,8 +414,8 @@
                   <ul>
                     <li>OS power_supply &amp; UPower</li>
                     <li>Win32_Battery &amp; WMI</li>
-                    <li>Bluetooth BAS &amp; kAirPods</li>
-                    <li>Scoped M220 MI_02</li>
+                    <li>Bluetooth BAS &amp; BlueZ Battery1</li>
+                    <li>OpenRazer &amp; HeadsetControl sysfs</li>
                   </ul>
                 </div>
                 <div>
@@ -509,10 +509,10 @@
                     </tr>
                     <tr data-os="linux">
                       <td>Linux</td>
-                      <td><code>kAirPods D-Bus &amp; M220 HID</code></td>
+                      <td><code>BlueZ Battery1 (D-Bus)</code></td>
                       <td data-i18n="row_linux_extra">
-                        AirPods зүүн/баруун/кейс хувь; Valkyrie VK M3 Lite
-                        2.4GHz хулгана
+                        Bluetooth чихэвч, зүүн/баруун/кейс хувь зэргийг тус
+                        тусад нь
                       </td>
                     </tr>
                     <tr data-os="windows">
@@ -596,12 +596,12 @@
               </details>
               <details>
                 <summary data-i18n="q3">
-                  Linux M220 udev дүрэм яагаад зөвхөн interface 02 дээр таардаг
-                  вэ?
+                  VoltTray яагаад custom udev дүрэм суулгадаггүй вэ?
                 </summary>
                 <p data-i18n="a3">
                   Өргөн hidraw зөвшөөрөл нь гарын оролтыг нээх эрсдэлтэй тул
-                  70-volttray-m220.rules зөвхөн 02-р интерфэйсэд хязгаарлагдсан.
+                  VoltTray зөвхөн kernel-ийн нийтэд нээлттэй power_supply,
+                  UPower, BlueZ Battery1 интерфэйсээс л цэнэг уншина.
                 </p>
               </details>
             </div>
@@ -650,8 +650,8 @@
           mock_count: "4 төхөөрөмж",
           mock_sys: "Компьютерын батарей",
           mock_sys_sub: "Систем · Цэнэглэж байна · Эрүүл мэнд 94%",
-          mock_mouse_sub: "2.4GHz · Батарейгаар · M220 HID",
-          mock_pods_sub: "Bluetooth · Цэнэг бага · kAirPods",
+          mock_mouse_sub: "2.4GHz · Батарейгаар · UPower",
+          mock_pods_sub: "Bluetooth · Цэнэг бага · BlueZ Battery1",
           mock_kbd_sub: "USB · Холбогдсон · Цэнэгийн мэдээлэлгүй",
           comp_left: "Зүүн",
           comp_right: "Баруун",
@@ -669,7 +669,7 @@
           d1_val: "84% · Эрүүл мэнд 94%",
           d2_name: "2.4GHz утасгүй хулгана",
           d2_val: "68% · Батарейгаар",
-          d3_name: "AirPods ба чихэвч",
+          d3_name: "Bluetooth чихэвч",
           d3_val: "Зүүн 18% · Баруун 24% · Кейс 72%",
           d4_name: "Утастай гар",
           d4_val: "— · Хуурамч 0% гаргахгүй",
@@ -685,7 +685,7 @@
           c2_idx: "02. Зөвхөн унших горим",
           c2_title: "Firmware, LED, гарын оролтод хүрэхгүй",
           c2_body:
-            "Linux udev дүрэм зөвхөн тухайн төхөөрөмжийн MI_02 телеметрийн сувагт хязгаарлагдсан — гарын hidraw төхөөрөмжид огт хандахгүй.",
+            "VoltTray ямар ч custom udev дүрэм суулгадаггүй. Бүх унших ажиллагаа kernel-ийн power_supply, UPower, BlueZ Battery1 интерфэйсээс л явагддаг.",
           c2_reads: "Зөвхөн уншина",
           c2_blocks: "Хэзээ ч өөрчлөхгүй",
           c3_idx: "03. Локал хадгалалт",
@@ -703,7 +703,7 @@
           row_linux_gaming:
             "OpenRazer дэмжлэгтэй Razer төхөөрөмж ба USB утасгүй чихэвч",
           row_linux_extra:
-            "AirPods зүүн/баруун/кейс хувь; Valkyrie VK M3 Lite 2.4GHz хулгана",
+            "Bluetooth чихэвч, зүүн/баруун/кейс хувь зэргийг тус тусад нь",
           row_win:
             "Компьютерын батарей + WMI эрүүл мэнд % ба Windows BLE/HID төхөөрөмж",
           inst_title: "Нэг командаар суулгах",
@@ -720,8 +720,8 @@
           a1: "Дотоод батарейгүй утастай төхөөрөмж цэнэгийн мэдээлэл дамжуулдаггүй. VoltTray үүнийг 0% гэж андуурахын оронд цэнэгийн мэдээлэлгүй гэдгийг үнэнээр харуулдаг.",
           q2: "VoltTray 80% цэнэгийн хязгаар эсвэл RGB удирдаж чадах уу?",
           a2: "Үгүй. VoltTray нь аюулгүй байдлын үүднээс зөвхөн унших горимтой. Цэнэгийн хязгаар болон LED тохиргоог системийн хэрэгслээр удирдана.",
-          q3: "Linux M220 udev дүрэм яагаад зөвхөн interface 02 дээр таардаг вэ?",
-          a3: "Өргөн hidraw зөвшөөрөл нь гарын оролтыг нээх эрсдэлтэй тул 70-volttray-m220.rules зөвхөн 02-р интерфэйсэд хязгаарлагдсан.",
+          q3: "VoltTray яагаад custom udev дүрэм суулгадаггүй вэ?",
+          a3: "Өргөн hidraw зөвшөөрөл нь гарын оролтыг нээх эрсдэлтэй тул VoltTray зөвхөн kernel-ийн нийтэд нээлттэй power_supply, UPower, BlueZ Battery1 интерфэйсээс л цэнэг уншина.",
           footer_note:
             "Локал десктоп хэрэгсэл · Windows ба Linux · Телеметригүй",
         },
@@ -745,8 +745,8 @@
           mock_count: "4 devices",
           mock_sys: "System Battery",
           mock_sys_sub: "System · Charging · Health 94%",
-          mock_mouse_sub: "2.4GHz · On battery · M220 HID",
-          mock_pods_sub: "Bluetooth · Low battery · kAirPods",
+          mock_mouse_sub: "2.4GHz · On battery · UPower",
+          mock_pods_sub: "Bluetooth · Low battery · BlueZ Battery1",
           mock_kbd_sub: "USB · Connected · No battery telemetry",
           comp_left: "Left",
           comp_right: "Right",
@@ -764,7 +764,7 @@
           d1_val: "84% · Health 94%",
           d2_name: "2.4GHz Wireless Mouse",
           d2_val: "68% · On battery",
-          d3_name: "AirPods & Earbuds",
+          d3_name: "Bluetooth Headsets & Earbuds",
           d3_val: "L 18% · R 24% · Case 72%",
           d4_name: "Wired Keyboards",
           d4_val: "— · Honest no-telemetry",
@@ -780,7 +780,7 @@
           c2_idx: "02. Strict read-only",
           c2_title: "Zero firmware, LED, or input writes",
           c2_body:
-            "Linux udev rules are strictly scoped to vendor telemetry interface MI_02—never broad keyboard hidraw nodes.",
+            "VoltTray ships no custom udev rules. Every reading comes from the kernel's own power_supply, UPower, or BlueZ Battery1 interfaces.",
           c2_reads: "Reads only",
           c2_blocks: "Never modifies",
           c3_idx: "03. Local-first state",
@@ -798,7 +798,7 @@
           row_linux_gaming:
             "Supported Razer peripherals and USB wireless headsets",
           row_linux_extra:
-            "AirPods Left/Right/Case levels; Valkyrie VK M3 Lite 2.4GHz mouse",
+            "Bluetooth headsets & earbuds, including split left/right/case levels",
           row_win:
             "Laptop battery + WMI design health % and Windows BLE/HID devices",
           inst_title: "Install in one command",
@@ -815,8 +815,8 @@
           a1: "Wired devices without a battery do not report telemetry. VoltTray explicitly marks them as connected with no battery reading rather than faking 0%.",
           q2: "Can VoltTray set an 80% laptop charge limit or control RGB?",
           a2: "No. VoltTray is strictly read-only by architecture. Charge thresholds and LED settings stay under your OS or firmware controls.",
-          q3: "Why does the Linux M220 udev rule only match interface 02?",
-          a3: "Broad hidraw permissions expose keyboard input streams. Scoping 70-volttray-m220.rules strictly to interface 02 allows battery reads while keeping input locked down.",
+          q3: "Why doesn't VoltTray ship any custom udev rules?",
+          a3: "Broad hidraw permissions expose keyboard input streams. VoltTray instead reads battery levels only through interfaces the kernel already exposes to every user: power_supply, UPower, and BlueZ Battery1.",
           footer_note:
             "Local-first desktop utility · Windows & Linux · Zero Telemetry",
         },

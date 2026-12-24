@@ -227,12 +227,12 @@ fn doctor() -> i32 {
             );
             let busctl = command_exists("busctl");
             check(
-                "busctl / kAirPods",
+                "busctl / BlueZ Battery1",
                 if busctl { "OK" } else { "WARN" },
                 if busctl {
-                    "busctl available; kAirPods service is optional"
+                    "available"
                 } else {
-                    "busctl missing; kAirPods readings unavailable"
+                    "missing; Bluetooth battery readings unavailable"
                 },
                 false,
             );
@@ -244,22 +244,6 @@ fn doctor() -> i32 {
                     "available"
                 } else {
                     "missing; desktop notifications unavailable"
-                },
-                false,
-            );
-            let rule_installed = [
-                "/usr/lib/udev/rules.d/70-volttray-m220.rules",
-                "/etc/udev/rules.d/70-volttray-m220.rules",
-            ]
-            .iter()
-            .any(|path| PathBuf::from(path).is_file());
-            check(
-                "M220 udev rule",
-                if rule_installed { "OK" } else { "WARN" },
-                if rule_installed {
-                    "installed"
-                } else {
-                    "optional rule is not installed"
                 },
                 false,
             );
@@ -454,14 +438,14 @@ mod tests {
 
     fn sample_device() -> PeripheralDeviceDto {
         PeripheralDeviceDto {
-            device_id: Some("usb:m220-test".into()),
-            battery_source: Some("M220 HID".into()),
+            device_id: Some("usb:mouse-test".into()),
+            battery_source: Some("sysfs".into()),
             connection_types: Vec::new(),
             battery_components: Vec::new(),
             slot_id: "slot_1".into(),
             device_type: "mouse".into(),
-            label_en: "VK M3 Lite".into(),
-            label_mn: "VK M3 Lite".into(),
+            label_en: "Wireless Mouse".into(),
+            label_mn: "Утасгүй хулгана".into(),
             battery_pct: 18,
             battery_available: true,
             charging_state: "discharging".into(),
@@ -469,7 +453,7 @@ mod tests {
             connected: true,
             supports_health: true,
             health_pct: Some(91),
-            protocol_driver: "m220_hid".into(),
+            protocol_driver: "upower_generic".into(),
         }
     }
 
@@ -495,7 +479,7 @@ mod tests {
     #[test]
     fn formats_device_table_with_human_labels_and_health() {
         let table = format_table(&[sample_device()]);
-        assert!(table.contains("VK M3 Lite"));
+        assert!(table.contains("Wireless Mouse"));
         assert!(table.contains("2.4 GHz"));
         assert!(table.contains("18%"));
         assert!(table.contains("Discharging"));

@@ -4,7 +4,7 @@
 
 VoltTray is a local-first desktop battery monitor. The desktop runtime probes supported local OS interfaces and has no telemetry or outbound analytics. Its Tauri Content Security Policy is offline-only (<code>default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'</code>). Local state is stored in the per-user application configuration directory as <code>volttray-state.json</code> and contains only four preferences: <code>locale</code>, <code>notificationsEnabled</code>, <code>lowBatteryThresholdPct</code>, and <code>launchAtLogin</code>.
 
-The optional Linux M220 udev rule is restricted to the <code>bInterfaceNumber=02</code> vendor configuration interface and the listed IDs (<code>248a:5d2e</code> and <code>249a:5c2f</code>). It grants access only to those matching hidraw interfaces; it does not grant broad keyboard or mouse access. See [the rule](src-tauri/linux/70-volttray-m220.rules).
+VoltTray ships no custom udev rules. Every Linux battery reading comes from interfaces the kernel already exposes to any user: <code>/sys/class/power_supply</code>, UPower, BlueZ's <code>org.bluez.Battery1</code>, OpenRazer, or HeadsetControl.
 
 Install scripts and release downloads contact GitHub when the user explicitly runs them. That download behavior is separate from the desktop runtime.
 

@@ -1,13 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== VoltTray Linux Setup (M220 udev + Auto-start) ==="
+echo "=== VoltTray Linux Setup (Auto-start) ==="
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-
-# Install only the strictly interface-scoped M220 (MI_02) battery query rule.
-# Never grant blanket hidraw access to keyboards or unrelated input devices.
-bash "$ROOT_DIR/scripts/install-m220-access.sh"
 
 # Configure XDG Desktop Autostart so VoltTray runs automatically in tray on login
 AUTOSTART_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/autostart"

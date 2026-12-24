@@ -3,9 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { lsusbNames, readUsbInterface } from "./providers/usbIdentity";
-import { enrichM220 } from "./providers/m220";
 import { applyConfirmedDeviceGroups } from "./deviceGroups";
-import { probeAirPodsReadings } from "./providers/kairpods";
 import type {
   ChargingState,
   ConnectionType,
@@ -1016,29 +1014,6 @@ export function probeLinuxPowerSnapshot(): LinuxPowerSnapshot {
   devices = mergeLinuxDevices(devices, razerDevices);
   devices = mergeLinuxDevices(devices, headsetDevices);
   devices = mergeLinuxDevices(devices, usbHidrawDevices);
-  for (const reading of probeAirPodsReadings()) {
-    const index = devices.findIndex((d) => d.deviceId === reading.deviceId);
-    if (index < 0 && devices.length >= 8) continue;
-    const next = {
-      ...buildBatteryDevice(
-        index < 0 ? devices.length : index,
-        "headset",
-        reading.batteryPct,
-        reading.charging ? "charging" : "discharging",
-        "bluetooth",
-        "other",
-        reading.name,
-      ),
-      deviceId: reading.deviceId,
-      batteryAvailable: true,
-      batterySource: "kAirPods",
-      batteryComponents: reading.components,
-    };
-    if (index >= 0) devices[index] = next;
-    else devices.push(next);
-  }
-
-  enrichM220(devices);
   devices = applyConfirmedDeviceGroups(devices);
   const chargerConnected =
     detectSysfsChargerConnected(sysfsEntries) ||

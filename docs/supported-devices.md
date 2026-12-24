@@ -5,12 +5,12 @@ VoltTray reports battery data only when a supported system interface returns a v
 | OS | Provider | Reported data | Requirements and limits |
 | --- | --- | --- | --- |
 | Linux | <code>/sys/class/power_supply</code> and UPower | Laptop battery, charger, health when exposed; generic devices | UPower is optional for data available through sysfs. |
+| Linux | BlueZ <code>org.bluez.Battery1</code> (D-Bus) | Bluetooth headsets, earbuds, and other paired devices that expose a battery level, including split left/right/case components | <code>busctl</code> and system bus access; VoltTray does not pair devices or run its own Bluetooth stack. |
 | Linux | OpenRazer sysfs | Supported Razer peripheral battery | OpenRazer must already be installed and expose the relevant sysfs data. |
 | Linux | HeadsetControl | Supported headset battery | HeadsetControl must be installed and configured independently. |
-| Linux | kAirPods D-Bus (<code>org.kairpods</code>) | AirPods left, right, case, and headphone components | An existing user-session kAirPods service and <code>busctl</code> are required. VoltTray does not pair Bluetooth devices or start the service. |
-| Linux | M220 HID | Valkyrie VK M3 Lite battery and charging state over USB or 2.4 GHz receiver | Validated M220 response plus read permission; USB IDs <code>248a:5d2e</code> and <code>249a:5c2f</code>, interface <code>02</code>. See [M220 setup](m220.md). |
 | Windows | <code>Win32_Battery</code> / WMI | System battery and design health when available | PowerShell and the Windows battery/WMI provider. |
 | Windows | Windows PnP <code>DEVPKEY</code> battery property | Supported BLE/HID peripherals | PowerShell and a present PnP device that exposes the battery property. |
+| Windows | BLE GATT Battery Service (<code>0x180F</code>) | Connected Bluetooth LE devices that expose a standard battery characteristic | Requires a single, unambiguous battery service/characteristic on the device. |
 | macOS | No hardware battery adapter yet | — | Native notification fallback exists, but battery probing is not implemented. |
 
 ## Contributing a read-only adapter
@@ -28,6 +28,6 @@ Do not submit device serial numbers, Bluetooth addresses, or other personal iden
 
 Detection and battery telemetry are separate capabilities. VoltTray does not require a known mouse brand when the OS identifies its input class. Linux USB discovery uses HID boot protocol or kernel relative X/Y capabilities; Windows includes present Mouse-class devices even without a battery property.
 
-Battery percentages still require valid sysfs/UPower, OpenRazer, Windows PnP, or a supported model-specific response. Proprietary receivers that expose no battery telemetry remain unavailable, not zero percent. M220 is one optional adapter, not a universal mouse protocol. Wired and wireless receivers cannot always be distinguished by OS metadata.
+Battery percentages still require valid sysfs/UPower, BlueZ, OpenRazer, or Windows PnP/BLE data. Proprietary receivers that expose no battery telemetry remain unavailable, not zero percent. Wired and wireless receivers cannot always be distinguished by OS metadata.
 
 These paths are covered by automated checks; this is not a claim that every mouse model has been physically tested. New proprietary adapters need documented protocols and device fixtures before being listed as supported.

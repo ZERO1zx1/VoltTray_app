@@ -38,8 +38,6 @@ export type ProtocolDriver =
   | "steelseries_hid"
   | "standard_ble_bas"
   | "upower_generic"
-  | "m220_hid"
-  | "kairpods_dbus"
   | "other";
 
 export interface BatteryComponent {

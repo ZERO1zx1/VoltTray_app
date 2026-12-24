@@ -14,7 +14,7 @@ The desktop binary accepts headless commands before starting the Tauri window. R
 | <code>volttray autostart status</code> | Report whether login autostart is enabled. |
 | <code>volttray autostart on</code> / <code>volttray autostart off</code> | Enable or disable OS login autostart. |
 | <code>volttray notify-test</code> | Request a test native desktop notification. |
-| <code>volttray doctor</code> | Check local providers, optional Linux integrations, M220 access, and local-state readability. |
+| <code>volttray doctor</code> | Check local providers, optional Linux integrations, and local-state readability. |
 | <code>volttray --version</code> / <code>volttray --help</code> | Print version or usage. |
 
 The JSON output is intended for local scripts. For example, a Waybar custom module can show the lowest available battery percentage:
@@ -39,6 +39,6 @@ For Polybar, use the same command as a <code>custom/script</code> module's <code
 | <code>1</code> | Runtime operation failed, <code>doctor</code> found a required environment failure, or <code>status --low</code> found one or more low devices. |
 | <code>2</code> | Unknown command or invalid arguments. |
 
-<code>status --json</code> and <code>status --low</code> cannot be combined. <code>doctor</code> treats optional Linux integrations (<code>busctl</code>/kAirPods, <code>notify-send</code>, the M220 udev rule, and readable hidraw devices) as warnings. Its exit code is nonzero for a required platform failure or unreadable existing state file.
+<code>status --json</code> and <code>status --low</code> cannot be combined. <code>doctor</code> treats optional Linux integrations (<code>busctl</code>/BlueZ Battery1, <code>notify-send</code>, and readable hidraw devices) as warnings. Its exit code is nonzero for a required platform failure or unreadable existing state file.
 
 The local preference file is named <code>volttray-state.json</code> under VoltTray's per-user configuration directory. It contains only <code>locale</code>, <code>notificationsEnabled</code>, <code>lowBatteryThresholdPct</code>, and <code>launchAtLogin</code>.

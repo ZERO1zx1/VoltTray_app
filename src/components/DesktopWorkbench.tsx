@@ -79,7 +79,7 @@ const WORKBENCH_COPY: Record<
       },
       {
         tag: "SECURITY",
-        text: "Removed broad keyboard hidraw udev rule; kept strict M220 interface-02 scope only.",
+        text: "Battery probes are read-only across the board; no vendor-specific udev rules or hidraw writes.",
       },
       {
         tag: "ORIGINAL UI",
@@ -115,7 +115,7 @@ const WORKBENCH_COPY: Record<
       },
       {
         tag: "АЮУЛГҮЙ БАЙДАЛ",
-        text: "Гарт ханддаг өргөн hidraw udev дүрмийг устгаж, зөвхөн M220 interface-02-оор хязгаарласан.",
+        text: "Бүх батарей унших нь зөвхөн унших горимтой; тодорхой vendor-д зориулсан udev дүрэм, hidraw бичилт байхгүй.",
       },
       {
         tag: "ШИНЭЭР БҮТЭЭСЭН",

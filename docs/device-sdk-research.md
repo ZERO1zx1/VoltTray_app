@@ -31,8 +31,8 @@ On Windows, `Win32_Battery` represents batteries exposed to the WMI provider, wh
 
 The current code already has these provider boundaries:
 
-- Linux: `probe_sysfs`, `probe_upower`, `probe_openrazer_sysfs`, `probe_headsetcontrol`, HID discovery, M220, and kAirPods.
-- Windows: one PowerShell collection for `Win32_Battery` health and PnP battery properties.
+- Linux: `probe_sysfs`, `probe_upower`, BlueZ `Battery1`, `probe_openrazer_sysfs`, `probe_headsetcontrol`, and generic HID discovery.
+- Windows: one PowerShell collection for `Win32_Battery` health and PnP battery properties, plus a BLE GATT Battery Service provider for connected Bluetooth LE devices.
 - Shared output: `battery_available`, `battery_pct`, `charging_state`, `battery_source`, `protocol_driver`, and a stable `device_id` where the OS provides one.
 
 The generic mouse change uses kernel input capabilities on Linux and the Windows Mouse device class. That improves device discovery, but it cannot create battery telemetry when a wired mouse, receiver, or proprietary firmware does not publish one. The UI must show “battery unavailable” in that case, never a fabricated 0%.
