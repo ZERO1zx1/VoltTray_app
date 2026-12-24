@@ -120,7 +120,12 @@ async function fetchReleaseAndDownload(tag, destDir) {
 }
 
 function removeIfExists(targetPath) {
-  if (!targetPath || !fs.existsSync(targetPath)) return false;
+  if (!targetPath) return false;
+  try {
+    fs.lstatSync(targetPath);
+  } catch {
+    return false;
+  }
   fs.rmSync(targetPath, { recursive: true, force: true });
   return true;
 }

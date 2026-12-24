@@ -148,10 +148,10 @@ fn read_connected_devices() -> Option<Vec<PeripheralDeviceDto>> {
         let Ok(endpoint_id) = endpoint.Id() else {
             continue;
         };
-        let endpoint_id = endpoint_id.to_string();
+        let endpoint_id = endpoint_id.to_string_lossy();
         let name = endpoint
             .Name()
-            .map(|name| name.to_string())
+            .map(|name| name.to_string_lossy())
             .unwrap_or_default();
         if let Ok(worker) =
             std::thread::Builder::new().spawn(move || read_endpoint(&endpoint_id, &name, deadline))
