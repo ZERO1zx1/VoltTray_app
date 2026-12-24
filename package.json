@@ -1,7 +1,7 @@
 {
   "name": "volttray",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Local-first, read-only system tray battery monitor for Windows and Linux.",
   "type": "module",
   "engines": {

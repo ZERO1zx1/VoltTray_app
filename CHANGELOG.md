@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0] - 2026-12-24
+
+### Changed
+- Removed the kAirPods D-Bus and M220-specific adapters in favor of fully generic detection: BlueZ `org.bluez.Battery1` now covers split left/right/case Bluetooth headset readings without any external service.
+- Upgraded to `windows-rs` 0.101 and refreshed other dependencies (Tauri, serde, Vite, Express 5, GitHub Actions).
+
+### Fixed
+- Fixed the CLI `uninstall` command leaving a dangling launcher symlink behind on a second uninstall.
+- Fixed the local dev/fallback server's catch-all route after the Express 5 upgrade.
+
+### Security
+- Removed the only custom udev rule VoltTray shipped (`70-volttray-m220.rules`). Every Linux battery reading now comes from interfaces the kernel already exposes to any user: `power_supply`, UPower, BlueZ `Battery1`, OpenRazer, or HeadsetControl.
+
 ## [1.0.1] - 2026-12-04
 
 ### Improved
