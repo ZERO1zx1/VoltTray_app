@@ -11,8 +11,8 @@ VoltTray_app/
 │   ├── README.md                  # Баримт бичгийн жагсаалт
 │   ├── architecture.md            # Хавтасны бүтэц ба хамаарлын дүрэм
 │   ├── desktop-build.md           # Build болон суулгах заавар
-│   ├── airpods.md                 # kAirPods D-Bus заавар
-│   └── m220.md                    # M220 2.4GHz HID протокол
+│   ├── supported-devices.md       # Дэмжигдсэн төхөөрөмж, provider жагсаалт
+│   └── device-sdk-research.md     # Төхөөрөмжийн SDK судалгаа
 ├── landing/                       # 32 KB эх танилцуулга хуудас (EN/MN)
 │   ├── index.html
 │   └── styles.css
@@ -21,7 +21,6 @@ VoltTray_app/
 │   ├── cliCore.test.mjs           # CLI unit тестүүд
 │   ├── install.sh / install.ps1   # Linux (curl) & Windows (PowerShell) нэг мөр суулгагч
 │   ├── install-desktop.sh         # Linux хэрэглэгчийн (sudo-гүй) desktop entry суулгагч
-│   ├── install-m220-access.sh     # M220 interface-02 udev дүрэм суулгагч
 │   ├── install-linux.sh           # Linux бүрэн тохиргооны скрипт
 │   ├── clean.mjs                  # dist/ цэвэрлэгч
 │   └── test.mjs                   # src/ болон scripts/ доторх бүх тестийг ажиллуулна
@@ -38,12 +37,11 @@ VoltTray_app/
 │   ├── tauri.conf.json
 │   ├── capabilities/default.json
 │   ├── icons/                     # 32x32, 128x128, 128x128@2x, 512x512 icon.png, icon.ico
-│   ├── linux/70-volttray-m220.rules
 │   └── src/
 │       ├── main.rs                # Tray icon, background alert daemon + Rust unit тестүүд
 │       ├── autostart.rs           # Windows Registry & Linux XDG autostart
 │       ├── notifications.rs       # Linux notify-send & Windows NotifyIcon мэдэгдэл
-│       └── hardware/              # Win32/WMI/PnP + Linux sysfs/UPower/OpenRazer/M220/kAirPods
+│       └── hardware/              # Win32/WMI/PnP/BLE GATT + Linux sysfs/UPower/BlueZ/OpenRazer
 ├── index.html
 ├── package.json
 ├── tsconfig.json

@@ -27,7 +27,7 @@ bash scripts/install-desktop.sh
 
 Release executable болон frontend нь нэг native апп болно; ажиллуулахад Node/npm сервер хэрэггүй. Скрипт `$XDG_DATA_HOME/volttray/volttray` (үндсэндээ `~/.local/share/volttray/volttray`) руу суулгаж, Applications цэсэнд **VoltTray** icon нэмнэ. `sudo` хэрэггүй. Идэвхтэй autostart бүртгэл байвал шинэ тогтвортой зам руу шилжүүлнэ. Төслийн build хавтсыг цэвэрлэсэн ч суулгасан апп үлдэнэ.
 
-Шинэчлэхдээ дээрх хоёр командыг давтаж, хуучин аппын tray → **Quit**, дараа нь Applications → **VoltTray** нээнэ. M220 батарейн hidraw эрхийг [тусдаа заавраар](m220.md) нэг удаа тохируулна.
+Шинэчлэхдээ дээрх хоёр командыг давтаж, хуучин аппын tray → **Quit**, дараа нь Applications → **VoltTray** нээнэ.
 
 ### Түгээх багц
 
@@ -71,14 +71,6 @@ chmod +x src-tauri/target/release/bundle/appimage/VoltTray_1.0.0_amd64.AppImage
 node scripts/cli.mjs doctor --lang mn
 node scripts/cli.mjs install --dry-run --lang mn
 npm run install:cli -- install --from-source --autostart
-```
-
-Valkyrie VK M3 Lite (M220) 2.4GHz хулганы батарейг Linux дээр унших бол зөвхөн `interface-02`-оор хязгаарлагдсан udev дүрмийг нэмэлтээр суулгана:
-
-```bash
-npm run install:cli -- install --from-source --m220-udev
-# эсвэл зөвхөн udev дүрэм:
-bash scripts/install-m220-access.sh
 ```
 
 Апп анхны ажиллах үед login autostart-ыг идэвхжүүлдэг. Үүнийг аппын тохиргооноос унтрааж болно. Цонхыг хаахад апп tray-д үлдэж, tray-ийн **Quit** командаар бүрэн хаагдана.

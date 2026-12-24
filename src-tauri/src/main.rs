@@ -489,14 +489,14 @@ mod tests {
 
     fn sample_mouse(pct: u8, charging_state: &str) -> PeripheralDeviceDto {
         PeripheralDeviceDto {
-            device_id: Some("usb:m220-test".to_string()),
-            battery_source: Some("M220 HID".to_string()),
+            device_id: Some("usb:mouse-test".to_string()),
+            battery_source: Some("sysfs".to_string()),
             connection_types: Vec::new(),
             battery_components: Vec::new(),
             slot_id: "slot_1".to_string(),
             device_type: "mouse".to_string(),
-            label_en: "Valkyrie VK M3 Lite".to_string(),
-            label_mn: "Valkyrie VK M3 Lite".to_string(),
+            label_en: "Wireless Mouse".to_string(),
+            label_mn: "Утасгүй хулгана".to_string(),
             battery_pct: pct,
             battery_available: true,
             charging_state: charging_state.to_string(),
@@ -504,7 +504,7 @@ mod tests {
             connected: true,
             supports_health: false,
             health_pct: None,
-            protocol_driver: "m220_hid".to_string(),
+            protocol_driver: "upower_generic".to_string(),
         }
     }
 

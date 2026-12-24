@@ -8,7 +8,7 @@ Local-first, read-only system tray battery monitor for **Windows** and **Linux**
 
 ## What VoltTray Does
 
-- **Unified tray popup (400 × 480):** View laptop battery and health where available, Bluetooth headphones including AirPods left/right/case readings via kAirPods, and supported wireless peripherals.
+- **Unified tray popup (400 × 480):** View laptop battery and health where available, Bluetooth headphones with split left/right/case readings via BlueZ Battery1, and supported wireless peripherals.
 - **Background low-battery alerts:** Hysteresis-guarded native desktop notifications run in the Rust process while the popup is hidden in the system tray.
 - **Strictly read-only:** VoltTray does not change DPI, RGB, volume, firmware, Bluetooth pairing, or battery charge limits.
 - **Zero telemetry:** The desktop runtime makes no analytics or telemetry calls. It stores only four preferences in the local <code>volttray-state.json</code>: <code>locale</code>, <code>notificationsEnabled</code>, <code>lowBatteryThresholdPct</code>, and <code>launchAtLogin</code>.
@@ -26,14 +26,10 @@ Browser-rendered app preview with sample data. Actual readings depend on the con
 | --- | --- | --- |
 | Linux | <code>/sys/class/power_supply</code>, UPower | System battery and supported generic devices |
 | Linux | OpenRazer sysfs, HeadsetControl | Supported Razer devices and wireless USB headsets |
-| Linux | kAirPods D-Bus, M220 HID | AirPods components; Valkyrie VK M3 Lite over USB or 2.4 GHz |
-| Windows | <code>Win32_Battery</code>, WMI, PnP <code>DEVPKEY</code> | System battery/health and supported BLE/HID devices |
+| Linux | BlueZ <code>org.bluez.Battery1</code> | Bluetooth headsets, earbuds, and split left/right/case components |
+| Windows | <code>Win32_Battery</code>, WMI, PnP <code>DEVPKEY</code>, BLE GATT Battery Service | System battery/health and supported BLE/HID devices |
 
-See the full [supported-device matrix](docs/supported-devices.md), [AirPods notes](docs/airpods.md), and [M220 setup](docs/m220.md).
-
-## Linux M220 Security Note
-
-For a Valkyrie VK M3 Lite receiver, <code>scripts/install-linux.sh</code> can install the interface-scoped <code>src-tauri/linux/70-volttray-m220.rules</code> rule. It is restricted to USB IDs <code>248a:5d2e</code> / <code>249a:5c2f</code> and interface <code>02</code>. VoltTray does not grant broad hidraw access to keyboards or unrelated input devices.
+See the full [supported-device matrix](docs/supported-devices.md).
 
 ## CLI Usage
 

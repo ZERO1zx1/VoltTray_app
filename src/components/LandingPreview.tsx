@@ -103,13 +103,13 @@ const LANDING_COPY = {
       {
         icon: "mouse" as const,
         name: "2.4GHz Wireless Mouse",
-        source: "M220 HID (MI_02)",
+        source: "UPower / HID++ sysfs",
         reading: "68% · On battery",
       },
       {
         icon: "headset" as const,
-        name: "AirPods & Earbuds",
-        source: "kAirPods D-Bus / BLE",
+        name: "Bluetooth Headsets & Earbuds",
+        source: "BlueZ Battery1 / BLE GATT",
         reading: "L 18% · R 24% · Case 72%",
       },
       {
@@ -131,13 +131,13 @@ const LANDING_COPY = {
     c2Index: "02. Strict read-only",
     c2Title: "Zero firmware, LED, or input writes",
     c2Body:
-      "Linux udev rules are strictly scoped to vendor telemetry interface MI_02—never broad keyboard hidraw nodes.",
+      "VoltTray ships no custom udev rules. Every reading comes from the kernel's own power_supply, UPower, or BlueZ Battery1 interfaces—never a raw hidraw write.",
     c2ReadsLabel: "Reads only",
     c2Reads: [
       "OS power_supply & UPower",
       "Win32_Battery & WMI health",
-      "Bluetooth BAS & kAirPods",
-      "Scoped M220 MI_02 report",
+      "Bluetooth BAS & BlueZ Battery1",
+      "OpenRazer & HeadsetControl sysfs",
     ],
     c2BlocksLabel: "Never modifies",
     c2Blocks: [
@@ -173,9 +173,8 @@ const LANDING_COPY = {
       {
         os: "Linux" as const,
         key: "linux" as const,
-        source: "kAirPods D-Bus & M220 HID",
-        devices:
-          "AirPods Left/Right/Case levels; Valkyrie VK M3 Lite 2.4GHz mouse",
+        source: "BlueZ Battery1 (D-Bus)",
+        devices: "Bluetooth headsets & earbuds, including split left/right/case levels",
       },
       {
         os: "Windows" as const,
@@ -199,8 +198,8 @@ const LANDING_COPY = {
         a: "No. VoltTray is strictly read-only by architecture. Charge thresholds, DPI, and RGB lighting stay safely under your operating system or firmware settings.",
       },
       {
-        q: "Why does the Linux M220 udev rule only match bInterfaceNumber 02?",
-        a: "Broad hidraw permissions expose keyboard input streams to user-space processes. Scoping 70-volttray-m220.rules strictly to interface 02 allows battery queries while keeping input interfaces locked down.",
+        q: "Why doesn't VoltTray ship any custom udev rules?",
+        a: "Granting broad hidraw permissions exposes keyboard input streams to user-space processes. VoltTray instead reads battery levels only through interfaces the kernel already exposes to every user: power_supply, UPower, and BlueZ Battery1.",
       },
       {
         q: "Does VoltTray drain battery while sitting in the system tray?",
@@ -209,7 +208,7 @@ const LANDING_COPY = {
     ],
     footerCtaTitle: "Inspect every state before you install.",
     footerCtaSub:
-      "Test low-battery hysteresis, AirPods component readouts, and tray hide behavior in the interactive workbench.",
+      "Test low-battery hysteresis, split earbud component readouts, and tray hide behavior in the interactive workbench.",
     footerLeft: "VoltTray · MIT License · Local-first desktop utility",
     footerRight: "Windows & Linux · Zero Telemetry",
   },
@@ -247,13 +246,13 @@ const LANDING_COPY = {
       {
         icon: "mouse" as const,
         name: "2.4GHz утасгүй хулгана",
-        source: "M220 HID (MI_02)",
+        source: "UPower / HID++ sysfs",
         reading: "68% · Батарейгаар",
       },
       {
         icon: "headset" as const,
-        name: "AirPods ба чихэвч",
-        source: "kAirPods D-Bus / BLE",
+        name: "Bluetooth чихэвч",
+        source: "BlueZ Battery1 / BLE GATT",
         reading: "Зүүн 18% · Баруун 24% · Кейс 72%",
       },
       {
@@ -275,13 +274,13 @@ const LANDING_COPY = {
     c2Index: "02. Зөвхөн унших горим",
     c2Title: "Firmware, LED, гарын оролтод хүрэхгүй",
     c2Body:
-      "Linux udev дүрэм зөвхөн тухайн төхөөрөмжийн MI_02 телеметрийн сувагт хязгаарлагдсан — гарын hidraw төхөөрөмжид огт хандахгүй.",
+      "VoltTray ямар ч custom udev дүрэм суулгадаггүй. Бүх унших ажиллагаа kernel-ийн өөрийн power_supply, UPower, BlueZ Battery1 интерфэйсээс л явагддаг — hidraw руу шууд бичихгүй.",
     c2ReadsLabel: "Зөвхөн уншина",
     c2Reads: [
       "OS power_supply ба UPower",
       "Win32_Battery ба WMI эрүүл мэнд",
-      "Bluetooth BAS ба kAirPods",
-      "Хязгаарлагдмал M220 MI_02",
+      "Bluetooth BAS ба BlueZ Battery1",
+      "OpenRazer ба HeadsetControl sysfs",
     ],
     c2BlocksLabel: "Хэзээ ч өөрчлөхгүй",
     c2Blocks: [
@@ -317,9 +316,8 @@ const LANDING_COPY = {
       {
         os: "Linux" as const,
         key: "linux" as const,
-        source: "kAirPods D-Bus & M220 HID",
-        devices:
-          "AirPods зүүн/баруун/кейс хувь; Valkyrie VK M3 Lite 2.4GHz хулгана",
+        source: "BlueZ Battery1 (D-Bus)",
+        devices: "Bluetooth чихэвч, зүүн/баруун/кейс хувь зэргийг тус тусад нь",
       },
       {
         os: "Windows" as const,
@@ -343,8 +341,8 @@ const LANDING_COPY = {
         a: "Үгүй. VoltTray аюулгүй байдлын үүднээс бүхэлдээ зөвхөн унших горимтой. Цэнэгийн хязгаар, DPI болон LED тохиргоо үйлдлийн систем эсвэл үйлдвэрлэгчийн хэрэгсэлд үлдэнэ.",
       },
       {
-        q: "Linux M220 udev дүрэм яагаад зөвхөн bInterfaceNumber 02 дээр таардаг вэ?",
-        a: "Өргөн hidraw эрх нь гарын товчлуурын урсгалыг нээх эрсдэлтэй. 70-volttray-m220.rules зөвхөн 02-р интерфэйсэд зөвшөөрөл өгснөөр гарын оролтыг бүрэн хамгаалж, зөвхөн цэнэг уншина.",
+        q: "VoltTray яагаад custom udev дүрэм суулгадаггүй вэ?",
+        a: "Өргөн hidraw эрх нь гарын товчлуурын урсгалыг нээх эрсдэлтэй. VoltTray оронд нь хэрэглэгч бүрт нээлттэй kernel-ийн интерфэйсүүд — power_supply, UPower, BlueZ Battery1 — -ээс л цэнэг уншина.",
       },
       {
         q: "Трэй дотор ажиллаж байхдаа цэнэг их зарцуулдаг уу?",
@@ -353,7 +351,7 @@ const LANDING_COPY = {
     ],
     footerCtaTitle: "Суулгахаасаа өмнө бүх төлөвийг шууд туршаарай.",
     footerCtaSub:
-      "Интерактив симулятор дээр бага цэнэгийн гистерезис, AirPods задаргаа, трэй рүү нуух горимыг шалгаж үзээрэй.",
+      "Интерактив симулятор дээр бага цэнэгийн гистерезис, чихэвчний задаргаа, трэй рүү нуух горимыг шалгаж үзээрэй.",
     footerLeft: "VoltTray · MIT Лиценз · Локал десктоп хэрэгсэл",
     footerRight: "Windows ба Linux · Телеметригүй",
   },

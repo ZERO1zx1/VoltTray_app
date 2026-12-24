@@ -2,14 +2,13 @@
 # VoltTray Linux CLI Installer
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/ZERO1zx1/VoltTray_app/main/scripts/install.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/ZERO1zx1/VoltTray_app/main/scripts/install.sh | bash -s -- --from-source --autostart --m220-udev
+#   curl -fsSL https://raw.githubusercontent.com/ZERO1zx1/VoltTray_app/main/scripts/install.sh | bash -s -- --from-source --autostart
 set -euo pipefail
 
 REPO="ZERO1zx1/VoltTray_app"
 APP_ID="app.volttray.monitor"
 VERSION="latest"
 AUTOSTART=1
-M220_UDEV=0
 UNINSTALL=0
 DRY_RUN=0
 FROM_SOURCE=0
@@ -32,10 +31,6 @@ while [[ $# -gt 0 ]]; do
       AUTOSTART=0
       shift
       ;;
-    --m220-udev)
-      M220_UDEV=1
-      shift
-      ;;
     --uninstall)
       UNINSTALL=1
       shift
@@ -53,7 +48,6 @@ Options:
   --from-source     Clone and build native binary locally (requires git, node, npm, cargo)
   --autostart       Create XDG autostart entry (default)
   --no-autostart    Skip XDG autostart entry
-  --m220-udev       Install interface-02 M220 udev rule (requires sudo)
   --uninstall       Remove VoltTray from ~/.local
   --dry-run         Print actions without modifying the system
 EOF
@@ -104,7 +98,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
     log "[dry-run] Fetch release metadata from $API_URL (falls back to source build if no release is published)"
   fi
   log "[dry-run] Install binary to $TARGET_BIN and link $BIN_DIR/volttray"
-  log "[dry-run] Write desktop entry $DESKTOP_FILE (autostart=$AUTOSTART, m220_udev=$M220_UDEV)"
+  log "[dry-run] Write desktop entry $DESKTOP_FILE (autostart=$AUTOSTART)"
   exit 0
 fi
 
@@ -264,16 +258,6 @@ write_desktop > "$DESKTOP_FILE"
 if [[ "$AUTOSTART" -eq 1 ]]; then
   mkdir -p "$CONFIG_DIR/autostart"
   write_desktop ' --minimized' > "$AUTOSTART_FILE"
-fi
-
-if [[ "$M220_UDEV" -eq 1 ]]; then
-  RULE_URL="https://raw.githubusercontent.com/$REPO/main/src-tauri/linux/70-volttray-m220.rules"
-  TMP_RULE="$(mktemp)"
-  curl -fsSL "$RULE_URL" -o "$TMP_RULE"
-  sudo install -m 0644 "$TMP_RULE" /etc/udev/rules.d/70-volttray-m220.rules
-  rm -f "$TMP_RULE"
-  sudo udevadm control --reload-rules
-  sudo udevadm trigger --action=change --subsystem-match=hidraw
 fi
 
 if command -v update-desktop-database >/dev/null 2>&1; then

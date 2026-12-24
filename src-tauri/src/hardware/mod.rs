@@ -9,10 +9,6 @@ mod bluez;
 #[cfg(target_os = "linux")]
 mod device_groups;
 #[cfg(target_os = "linux")]
-mod kairpods;
-#[cfg(target_os = "linux")]
-mod m220;
-#[cfg(target_os = "linux")]
 mod usb_identity;
 #[cfg(target_os = "windows")]
 mod windows_ble;
@@ -1076,8 +1072,6 @@ pub fn probe_linux_snapshot() -> (bool, Vec<PeripheralDeviceDto>) {
     merge_linux_devices(&mut merged, razer_devs);
     merge_linux_devices(&mut merged, headset_devs);
     merge_linux_devices(&mut merged, usb_hidraw_devs);
-    kairpods::enrich(&mut merged, kairpods::probe());
-    m220::enrich(&mut merged);
 
     let any_charging = merged
         .iter()

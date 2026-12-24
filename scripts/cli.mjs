@@ -261,15 +261,6 @@ async function main() {
       );
     }
 
-    if (opts.m220Udev) {
-      const ruleSrc = path.join(repoRoot, "src-tauri", "linux", "70-volttray-m220.rules");
-      if (!fs.existsSync(ruleSrc)) {
-        throw new Error(`M220 rule file not found: ${ruleSrc}`);
-      }
-      runChecked("sudo", ["install", "-m", "0644", ruleSrc, plan.paths.m220RuleDest]);
-      runChecked("sudo", ["udevadm", "control", "--reload-rules"]);
-      runChecked("sudo", ["udevadm", "trigger", "--action=change", "--subsystem-match=hidraw"]);
-    }
   } else if (process.platform === "win32" && opts.autostart && fs.existsSync(plan.paths.binaryPath)) {
     runChecked("reg", [
       "add",

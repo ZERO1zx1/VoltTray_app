@@ -23,7 +23,6 @@ Options:
   --version <tag>       Specific release tag (e.g. v1.0.0) with --from-release
   --autostart           Enable launch-at-login desktop entry
   --no-autostart        Skip creating autostart entry
-  --m220-udev           (Linux) Install interface-02 M220 HID udev rule (sudo)
   --purge               (uninstall) Also remove saved preferences (~/.config)
   --dry-run             Print every step without modifying the system
   --lang <en|mn>        CLI output language (default: en)
@@ -52,7 +51,6 @@ Options:
   --version <tag>       Тодорхой хувилбар сонгох (жнь: v1.0.0)
   --autostart           Систем асахад хамт эхлэх тохиргоог нэмэх
   --no-autostart        Авто эхлэл үүсгэхгүй алгасах
-  --m220-udev           (Linux) M220 interface-02 udev дүрэм суулгах (sudo)
   --purge               (uninstall) Хадгалсан тохиргоог (~/.config) хамт устгах
   --dry-run             Системд өөрчлөлт оруулахгүйгээр бүх алхмыг урьдчилж харах
   --lang <en|mn>        CLI хэл сонгох (анхдагч: en)
@@ -72,7 +70,6 @@ export function parseCliArgs(argv) {
     source: "auto", // "auto" | "source" | "release"
     releaseTag: "latest",
     autostart: true,
-    m220Udev: false,
     purge: false,
     dryRun: false,
     lang: "en",
@@ -104,10 +101,6 @@ export function parseCliArgs(argv) {
     }
     if (arg === "--no-autostart") {
       result.autostart = false;
-      continue;
-    }
-    if (arg === "--m220-udev") {
-      result.m220Udev = true;
       continue;
     }
     if (arg === "--purge") {
@@ -263,7 +256,6 @@ export function resolveInstallPaths({ platform, homeDir, xdgDataHome, xdgConfigH
     iconDest: path.posix.join(dataDir, "icons", "hicolor", "128x128", "apps", "volttray.png"),
     autostartEntry: path.posix.join(configDir, "autostart", "volttray.desktop"),
     configDir: path.posix.join(configDir, APP_ID),
-    m220RuleDest: "/etc/udev/rules.d/70-volttray-m220.rules",
   };
 }
 
@@ -300,9 +292,6 @@ export function buildInstallPlan(options, env) {
     steps.push({ id: "write-desktop-entry", target: paths.desktopEntry });
     if (options.autostart) {
       steps.push({ id: "write-autostart", target: paths.autostartEntry });
-    }
-    if (options.m220Udev) {
-      steps.push({ id: "install-m220-udev", target: paths.m220RuleDest });
     }
   } else if (env.platform === "win32" && options.autostart) {
     steps.push({
